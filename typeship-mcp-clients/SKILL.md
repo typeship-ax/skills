@@ -46,7 +46,7 @@ Never write a literal key into a client config. Reference the environment variab
 
 ## Save a generated package
 
-`packages_create` returns a Package with an `id` and an `token`. Pass the token as `package_token` to the other Package tools until `expires_at` (24 hours).
+`packages_create` returns a Package with an `id` and a `token`. Pass the token as `package_token` to the other Package tools until `expires_at` (24 hours).
 
 1. With Typeship's local MCP server (`@typeship-ax/mcp`), call `execute` with `operation: "packages_download"`, the `package_id`, and the `package_token`; it saves the ZIP and returns `saved_to`. On a hosted connection, read files with `packages_files_list` and `files_get`, or download `https://typeship.dev/api/v1/packages/<id>/download` with the terminal and a `Package-Token` header.
 2. Check the ZIP against `archive.sha256` and extract it into an empty directory.

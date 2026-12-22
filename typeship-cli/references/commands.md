@@ -258,7 +258,7 @@ GET /generations: List Generations
 | `--cursor` | string |  | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `--project-id` | string |  | Unique identifier for a project. Accepts an ID or an exact name (resolved via projects_list). IDs come from projects_list. |
 | `--target-id` | string |  | Stable identifier for one configured generated product. Accepts an ID or an exact name (resolved via targets_list). IDs come from targets_list. |
-| `--status` | enum |  | A Generation moves from queued to running, then completes when its files are saved or fails. Delivery and Draft status are separate. |
+| `--status` | enum |  | A Generation moves from queued to running, then completes when its files are saved or fails. Whether the package compiles is in build. Delivery and Draft status are separate. |
 | `--type` | enum |  | Package type selected by a Target. Several Targets may use the same type. The CLI is a self-contained command-line package and requires no SDK Target. |
 | `--trigger` | enum |  | Only Generations started this way. |
 
@@ -338,7 +338,7 @@ GET /drafts: List Drafts
 | `--cursor` | string |  | Opaque cursor from the preceding page's next_cursor. Valid only for the same organization, operation, filters, and ordering that issued it. Omit to start at the first page. Empty or malformed cursors, and cursors issued for different filters, return 400 cursor_invalid; start again from the first page. Repeated cursors return 400 query_param_invalid. The page limit may change between requests. |
 | `--project-id` | string |  | Unique identifier for a project. Accepts an ID or an exact name (resolved via projects_list). IDs come from projects_list. |
 | `--target-id` | string |  | Stable identifier for one configured generated product. Accepts an ID or an exact name (resolved via targets_list). IDs come from targets_list. |
-| `--status` | enum |  | idle: the open Draft has no pending change; generate the Target to start one. running: Typeship is generating, carrying repository edits forward, applying decisions, or checking the Draft; retrieve it again. action_required: use the typed reason to find the customer's next action. ready: required checks passed on head_sha; merge the pull request. merged: the pull request merged and the Draft is final; retrieve the Target for the draft_id of its next Draft. |
+| `--status` | enum |  | idle: nothing is in progress; generate the Target to start or update its Draft. It has no generated change yet, or settings changed after it was generated and its pull request is still open. running: Typeship is generating, carrying repository edits forward, applying decisions, or checking the Draft; retrieve it again. action_required: use the typed reason to find the customer's next action. ready: required checks passed on head_sha; merge the pull request. merged: the pull request merged and the Draft is final; retrieve the Target for the draft_id of its next Draft. |
 
 ### typeship drafts get <draft_id>
 
@@ -502,7 +502,7 @@ POST /api-keys: Create an API key (needs --force)
 
 | flag | type | required | description |
 | --- | --- | --- | --- |
-| `--name` | string | yes | Where the key will be used. Leading and trailing spaces are removed. |
+| `--name` | string | yes | Where the key will be used. It must differ from the names of the organization's other keys, including revoked ones. Leading and trailing spaces are removed. |
 
 ### typeship api-keys get <api_key_id>
 
