@@ -12,34 +12,25 @@ Typeship generates from the spec as written, so names, descriptions, and auth in
 Reference pages, each available as Markdown:
 
 - What Typeship reads from a spec: https://typeship.dev/docs/reference/spec-compatibility.md
-- Every Diagnostic rule and its fix: https://typeship.dev/docs/reference/diagnostic-rules.md
 - Every generator message and its fix: https://typeship.dev/docs/reference/errors-and-warnings.md
 
-To find one rule or message from the terminal, run `typeship docs search "<rule id or message>"`.
+To find one rule or message from the terminal, run `typeship docs search "<message>"`.
 
 ## Check the spec
 
 For a spec that is not in a Project yet, generate once and read the warnings:
 
 ```bash
-typeship packages generate --spec '{"url":"<spec-url>"}' --target '{"type":"typescript_sdk"}' --out check/ | jq '.warnings'
+typeship packages create --type typescript_sdk --source '{"type":"url","url":{"href":"<spec-url>"}}' | jq '.warnings'
 ```
 
 A spec Typeship cannot use at all fails with a `SPEC_INVALID` envelope on stderr.
 
-For a Project, read its Diagnostics:
+For a Project, refresh the Spec after you change its source:
 
 ```bash
-typeship spec-revisions get <spec_revision_id> --include diagnostics
-typeship spec-revisions get <spec_revision_id> --include diagnostics --filter blocking   # only what fails the policy
-typeship specs refresh <spec_id>                    # fetch the source and queue automatic generation when enabled
+typeship specs refresh <spec_id>   # fetch the source and queue automatic generation when enabled
 ```
-
-- Branch on `diagnostics[].id` and `severity`. The prose may change.
-- One Diagnostic lists every affected location in `locations[]`. Fix the rule once instead of reporting each location separately.
-- Each location reports `blocking`, `introduced` (new since the previous Spec Revision), and `suppressed` (covered by a reviewed exception). When `diagnostic_summary.status` is `blocked`, fix the locations where `blocking` is true.
-- A Diagnostic that needs the API owner's judgment carries an `authoring_brief`. Follow it, keep the API's wire behavior unchanged, and ask the owner when the spec cannot answer the question.
-- By default, a pull request that changes the spec is blocked only by newly introduced correctness errors. Existing issues stay visible without blocking.
 
 ## What Typeship reads
 
@@ -69,14 +60,12 @@ typeship specs update <spec_id> \
 
 See https://typeship.dev/docs/projects/spec-patches.md.
 
-**Diagnostic fixes.** Review exact fixes suggested by Diagnostics and apply them to the source Spec yourself. If the source cannot be edited, add a reviewed Spec patch. Ask the API owner about findings that require their judgment.
-
 ## Common messages
 
 | Message | Fix |
 | --- | --- |
 | `Server URL ... is relative` | Set an absolute `servers[0].url`. |
 | `Security scheme ... isn't mapped` | Use HTTP bearer or basic, an API key in a header or query, or OAuth 2. |
-| `limits.omitted_operations` is above zero | The plan limited the operation count. The spec is fine. |
+| `coverage.omitted_count` is above zero | The plan limited the operation count. The spec is fine. |
 | Uploads or streaming operations are missing from the MCP server | Expected. They remain in the SDKs and CLI. |
 | Duplicate or renamed commands | Give each operation a distinct `operationId`. |

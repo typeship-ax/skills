@@ -17,28 +17,29 @@ Create an API key in the console at https://typeship.dev/console/keys and store 
 
 ```yaml
 - run: typeship --version
-- run: typeship projects generate <project_id>
+- run: typeship projects generate <project_id> --yes
   env:
     TYPESHIP_TOKEN: ${{ secrets.TYPESHIP_TOKEN }}
 ```
 
-This runs the same pipeline as a spec change. It records the Spec Revision, then opens or updates one pull request per changed Target, with a compatibility report and version check. The command waits for every Target and reports each result. A Target whose repository already matches reports `pr_status: no_changes` and gets no commit or pull request.
+`--yes` gives the confirmation the CLI asks for before it generates, since no one is present to answer in CI. This runs the same pipeline as a spec change. It records the Spec Revision, then opens or updates one pull request per changed Target, with a compatibility report and version check. The command queues one Generation per active Target, prints their IDs, and returns without waiting, so a later step that depends on the result must run `typeship generations get <generation_id> --fields status` until `status` is `completed` or `failed`. Check the Target's Draft and Delivery status; no commit or pull request is created when the package already matches.
 
 Do not write this command's output into the checkout. The pull requests already deliver the packages, and a second copy bypasses their review.
 
 ## Generate into this checkout
 
-When the job itself owns the commit, generate one package with `--out`:
+When the job itself owns the commit, create one Package and extract its ZIP:
 
 ```bash
-typeship packages generate \
-  --spec '{"url":"<spec-url>"}' \
-  --target '{"type":"typescript_sdk"}' \
-  --out packages/typescript
+typeship packages create --type typescript_sdk \
+  --source '{"type":"url","url":{"href":"<spec-url>"}}' > typescript.json
+typeship packages download "$(jq -er .id typescript.json)" \
+  --package-token "$(jq -er .token typescript.json)" --out typescript.zip
+mkdir -p packages/typescript && unzip -q typescript.zip -d packages/typescript
 ```
 
-Plans limit how many operations are generated. Check `limits` in the output; see https://typeship.dev/docs/reference/limits.md.
+Plans limit how many operations are generated. Check `coverage.omitted_count` and `coverage.reason` in the output; see https://typeship.dev/docs/reference/limits.md.
 
 ## Failures
 
-Failures print one JSON envelope on stderr with `issues[].code`. The exit code is 1 for a failed request and 2 for a usage error. Fail the job on any non-zero exit and print stderr to the log.
+Failures print one JSON envelope on stderr with `issues[].category`, plus `issues[].code` when the API sent its own error code. The exit code is 1 for a failed request and 2 for a usage error. Fail the job on any non-zero exit and print stderr to the log.
