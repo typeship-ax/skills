@@ -15,7 +15,7 @@ allowed-tools: Bash(typeship *), Bash(claude mcp *), Bash(codex mcp *), Read, Wr
 | --- | --- |
 | `https://typeship.dev/mcp` | The default. A person signs in with OAuth, choosing one organization and approving `typeship:read`, `typeship:generate`, and `typeship:write`. Automation sends `Authorization: Bearer ak_...` instead. |
 | `https://typeship.dev/mcp/readonly` | The same tools without writes, even when the credential allows them. |
-| `https://typeship.dev/mcp/public` | No sign-in. Exactly nine tools: `search_docs`, `read_docs`, `query_docs`, `submit_docs_feedback`, `packages_create` (25 operations), `packages_get`, `packages_files_list`, `packages_download`, and `files_get`. |
+| `https://typeship.dev/mcp/public` | No sign-in. Exactly nine tools: `typeship_api_search`, `typeship_api_details`, `query_docs`, `submit_docs_feedback`, `packages_create` (25 operations), `packages_get`, `packages_files_list`, `packages_download`, and `files_get`. |
 
 An invalid credential returns HTTP 401. A missing OAuth capability returns HTTP 403 with a challenge to approve it.
 
@@ -48,7 +48,7 @@ Never write a literal key into a client config. Reference the environment variab
 
 `packages_create` returns a Package with an `id` and a `token`. Pass the token as `package_token` to the other Package tools until `expires_at` (24 hours).
 
-1. With Typeship's local MCP server (`@typeship-ax/mcp`), call `execute` with `operation: "packages_download"`, the `package_id`, and the `package_token`; it saves the ZIP and returns `saved_to`. On a hosted connection, read files with `packages_files_list` and `files_get`, or download `https://typeship.dev/api/v1/packages/<id>/download` with the terminal and a `Package-Token` header.
+1. With Typeship's local MCP server (`@typeship-ax/mcp`), call `typeship_api_read` with `operation: "packages_download"`, the `package_id`, and the `package_token`; it saves the ZIP and returns `saved_to`. On a hosted connection, read files with `packages_files_list` and `files_get`, or download `https://typeship.dev/api/v1/packages/<id>/download` with the terminal and a `Package-Token` header.
 2. Check the ZIP against `archive.sha256` and extract it into an empty directory.
 3. Read the package's README to build and use it.
 

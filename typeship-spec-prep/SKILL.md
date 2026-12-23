@@ -1,6 +1,6 @@
 ---
 name: typeship-spec-prep
-description: Make an OpenAPI (Swagger 2.0, 3.0, 3.1) or GraphQL spec generate well with Typeship. Use when Typeship returns SPEC_INVALID or warnings, when method, command, or tool names come out wrong, when pagination or auth is not detected, or before generating from a spec for the first time. Explains what Typeship reads from a spec and how to fix a spec without changing the API.
+description: Make an OpenAPI (Swagger 2.0, 3.0, 3.1, 3.2) or GraphQL spec generate well with Typeship. Use when Typeship returns SPEC_INVALID or warnings, when method, command, or tool names come out wrong, when pagination or auth is not detected, or before generating from a spec for the first time. Explains what Typeship reads from a spec and how to fix a spec without changing the API.
 license: MIT
 allowed-tools: Bash(typeship *), Bash(curl *), Read, Edit
 ---

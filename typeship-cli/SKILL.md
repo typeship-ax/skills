@@ -61,7 +61,7 @@ typeship generations list --project-id <project_id>  # review the automatically 
 
 - For a spec in GitHub, use `{"source":{"type":"repository","repository":{"provider":"github","identifier":"<owner>/<repo>","path":"openapi.yaml"}}}`. The Project regenerates when any file in the spec changes.
 - New Projects start automatic generation by default. Review the first Generation and its pull request; pass `--auto-generate false` when creating a Project if you need manual generation.
-- `projects generate` queues one Generation per active Target, prints their IDs, and returns without waiting. Run `typeship generations get <generation_id> --fields status` until `status` is `completed` or `failed`. A pull request opens only when the generated package differs from the repository; check the Target's Draft and Delivery status, since no commit or pull request is created when the package already matches.
+- `projects generate` queues one Generation per active Target, prints their IDs, and returns without waiting. Run `typeship generations get <generation_id> --fields status` until `status` is `completed` or `failed`, or pass `--wait` to wait for all of them: progress goes to stderr, and the exit code is 1 if any fails. A pull request opens only when the generated package differs from the repository; check the Target's Draft and Delivery status, since no commit or pull request is created when the package already matches.
 - Retrieve a resource before changing it. Updates replace whole objects and arrays, such as `config` or a Delivery's `repository`, so merge your change into the current value. Change a Target's Deliveries with `typeship deliveries create`, `update`, and `delete`.
 
 Reading results and history:
