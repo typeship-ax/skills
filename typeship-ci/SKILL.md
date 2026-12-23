@@ -22,7 +22,7 @@ Create an API key in the console at https://typeship.dev/console/keys and store 
     TYPESHIP_TOKEN: ${{ secrets.TYPESHIP_TOKEN }}
 ```
 
-`--yes` gives the confirmation the CLI asks for before it generates, since no one is present to answer in CI. This runs the same pipeline as a spec change. It records the Spec Revision, then opens or updates one pull request per changed Target, with a compatibility report and version check. The command queues one Generation per active Target, prints their IDs, and returns without waiting, so a later step that depends on the result must run `typeship generations get <generation_id> --fields status` until `status` is `completed` or `failed`. Check the Target's Draft and Delivery status; no commit or pull request is created when the package already matches.
+`--yes` gives the confirmation the CLI asks for before it generates, since no one is present to answer in CI. This runs the same pipeline as a spec change. It records the Spec Revision, then opens or updates one pull request per changed Target, with a compatibility report and version check. The command queues one Generation per active Target, prints their IDs, and returns without waiting, so the job passes even if one fails later. Add `--wait` when the job should wait for them and fail if any does. Check the Target's Draft and Delivery status; no commit or pull request is created when the package already matches.
 
 Do not write this command's output into the checkout. The pull requests already deliver the packages, and a second copy bypasses their review.
 

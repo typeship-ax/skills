@@ -7,7 +7,7 @@ Source of truth: `typeship agent-guide --format json` (this file mirrors it).
 - Exit codes: 0 ok; 1 the request or command failed; 2 usage (wrong flags, missing arguments, a confirmation was required).
 - Agent mode: `--mode agent`, `TYPESHIP_MODE=agent`, or no terminal on stdin and stdout. No prompts, no browsers (`docs --web` prints the URL), stops are `action_required`.
 - Destructive: every DELETE needs `--force` (or `--yes`, `TYPESHIP_YES=1`).
-- Flags: positional path arguments first, then `--flags`. JSON-typed flags take JSON; repeat a flag for arrays; `--data '<json>'` merges under field flags. `--out <dir>` writes file-shaped responses to disk.
+- Flags: positional path arguments first, then `--flags`. Object flags take `key=value`, repeated for more keys, or one JSON object; use JSON for nested objects. Repeat a flag for arrays; `--data '<json>'` merges under field flags. `--out <dir>` writes file-shaped responses to disk.
 - Auth: `TYPESHIP_TOKEN` in the environment > `--token` > `typeship login` credentials file. `POST /packages` (`typeship packages create`) needs no key, and its `token` reads that Package (`--package-token`).
 - Base URL: `--base-url` > `TYPESHIP_BASE_URL` > `typeship config` > `https://typeship.dev/api/v1`.
 - Discovery: `typeship help --json` indexes resources and command names; `typeship help <resource> --json` lists a resource's commands; `typeship help <resource> <command> --json` gives one command's flags; `typeship help --json --all` prints every command with every flag. Also `typeship --help`, `typeship <resource> <command> --help`, `typeship docs search <term>`; docs index https://typeship.dev/llms.txt.
